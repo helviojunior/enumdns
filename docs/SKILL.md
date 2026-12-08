@@ -117,6 +117,13 @@ enumdns recon -d corp.local -s 10.0.0.1 --write-db
 - Results tagged `SRV` with DC/GC markers are the domain controllers and global catalogs; their A/AAAA records give the IPs.
 - When you `--write-db`, the `ad` module (task 4) can read these SRV targets directly instead of rediscovering them.
 
+> **Don't know the domain name yet?** `recon` and `ad` both need the AD domain (`-d`).
+> If you only have a Windows host IP, recover its domain/FQDN with nmap's SMB discovery script:
+> ```bash
+> nmap -Pn --script=smb-os-discovery <IP>
+> ```
+> The output's `Domain name` / `FQDN` / `NetBIOS domain name` fields give you the value to pass as `-d`.
+
 ---
 
 ## 4 — Dump AD DNS records (ADIDNS) with domain credentials
