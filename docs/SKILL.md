@@ -105,6 +105,11 @@ Notes:
 
 Domain controller / Global Catalog discovery is built into `recon`: it probes the AD service SRV records `_ldap._tcp.<domain>` and `_gc._tcp.<domain>` and flags each resolved host as **DC** and/or **GC**.
 
+> **AD environment:** for a recon in an Active Directory environment the `-s` flag **must** point
+> to a DNS server that is authoritative for the AD zone — typically one of the **domain controllers**
+> (DCs usually run the AD-integrated DNS). A public resolver (8.8.8.8, 1.1.1.1, …) will not return the
+> internal `_msdcs` / `_ldap._tcp` / `_gc._tcp` SRV records, so DC/GC discovery will come back empty.
+
 ```bash
 # Discover DCs/GCs for an AD domain (query the domain's own DNS for best results)
 enumdns recon -d corp.local -s 10.0.0.1 -o dcs.txt
