@@ -5,10 +5,39 @@ on:
     types: [created]
 
 jobs:
+  prepare-asn:
+    name: Generate ASN table
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Install dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y \
+            ca-certificates jq curl python3
+
+      - name: Generate ASN table
+        run: |
+          python3 update_asn.py
+
+      - name: Upload ASN table artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: asn-table
+          path: pkg/models/asn.go
+          retention-days: 1
+          if-no-files-found: error
+
   releases-matrix:
     name: Release Go Binary
+    needs: prepare-asn
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         goos: [linux, windows, darwin]
         goarch: ["386", amd64, arm64]
@@ -25,16 +54,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install dependencies
-        run: |
-          sudo apt update
-          sudo apt install -y \
-            ca-certificates jq curl python3
+      - name: Download ASN table artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: asn-table
+          path: pkg/models
 
-      - name: Install dependencies
-        run: |
-          python3 update_asn.py
-            
       - name: Get OS and arch info
         id: vars
         run: |
@@ -57,4 +82,3 @@ jobs:
           goarch: ${{ matrix.goarch }}
           goversion: "https://dl.google.com/go/go1.24.0.linux-amd64.tar.gz"
           ldflags: ${{ steps.vars.outputs.LDFLAGS }}
-
